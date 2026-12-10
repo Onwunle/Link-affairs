@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Check if any link is safe before you open it. Free link scanner for Nigerians.">
+<title>LinkAffairs — Is this link safe?</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070E20;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --teal: #00D4A8;
+    --teal-dim: rgba(0,212,168,0.12);
+    --red: #FF4560;
+    --red-dim: rgba(255,69,96,0.12);
+    --green: #00C96A;
+    --green-dim: rgba(0,201,106,0.1);
+    --amber: #FFB400;
+    --amber-dim: rgba(255,180,0,0.1);
+    --text: #E8F0FF;
+    --muted: rgba(232,240,255,0.4);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F2F5FB;
+      --surface: rgba(0,0,0,0.04);
+      --border: rgba(0,0,0,0.09);
+      --text: #101828;
+      --muted: rgba(16,24,40,0.45);
+      --teal-dim: rgba(0,150,120,0.09);
+      --red-dim: rgba(200,30,50,0.09);
+      --green-dim: rgba(0,140,80,0.09);
+      --amber-dim: rgba(180,120,0,0.09);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 80px;  
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    max-width: 680px;
+    padding: 32px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg { width: 18px; height: 18px; }
+
+  .logo-text {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--teal); }
+
+  .header-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--teal);
+    background: var(--teal-dim);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.2px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    width: 100%;
+    max-width: 680px;
+    margin-top: 48px;
+  }
+
+  .hero-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--teal);
+    letter-spacing: 0.4px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 5vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .sub {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 480px;
+    margin-bottom: 32px;
+  }
+
+  /* ── INPUT ── */
+  .input-wrap {
+    display: flex;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,212,168,0.1);
+  }
+
+  .url-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 16px 18px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--text);
+    min-width: 0;
+    min-height: 52px; /* touch-friendly */
+  }
+
+  .url-input::placeholder { color: var(--muted); }
+
+  .check-btn {
+    background: var(--teal);
+    border: none;
+    color: #070E20;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+    min-height: 52px;
+  }
+
+  .check-btn:hover { opacity: 0.88; }
+  .check-btn:active { opacity: 0.72; transform: scale(0.98); }
+  .check-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Mobile: stack button below input on tiny screens */
+  @media (max-width: 400px) {
+    .input-wrap { flex-direction: column; border-radius: 12px; }
+    .check-btn {
+      width: 100%;
+      padding: 15px;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+  }
+
+  /* ── SAMPLE CHIPS ── */
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .samples-label {
+    font-size: 11px;
+    color: var(--muted);
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  .sample-chip {
+    font-size: 12px;
+    font-family: var(--mono);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    background: var(--surface);
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+  }
+
+  .sample-chip:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: var(--teal-dim);
+  }
+
+  /* ── SCAN ANIMATION ── */
+  .scanning {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 680px;
+    margin-top: 32px;
+  }
+
+  .scanning.visible { display: flex; }
+
+  .scan-line {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    color: var(--muted);
+    opacity: 0;
+    transform: translateY(8px);
+    animation: fadeup 0.3s forwards;
+  }
+
+  .scan-line:nth-child(1) { animation-delay: 0.05s; }
+  .scan-line:nth-child(2) { animation-delay: 0.3s; }
+  .scan-line:nth-child(3) { animation-delay: 0.55s; }
+  .scan-line:nth-child(4) { animation-delay: 0.8s; }
+
+  @keyframes fadeup { to { opacity: 1; transform: translateY(0); } }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESULTS ── */
+  .results {
+    width: 100%;
+    max-width: 680px;
+    margin-top: 32px;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    animation: fadeup 0.3s forwards;
+  }
+
+  .results.visible { display: flex; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .scanned-url {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    word-break: break-all;
+    min-width: 0;
+  }
+
+  .scan-time {
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Verdict */
+  .verdict {
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1.5px solid transparent;
+  }
+
+  .verdict.safe    { background: var(--green-dim); border-color: rgba(0,201,106,0.2); }
+  .verdict.danger  { background: var(--red-dim);   border-color: rgba(255,69,96,0.2); }
+  .verdict.warning { background: var(--amber-dim); border-color: rgba(255,180,0,0.2); }
+
+  .verdict-icon { font-size: 26px; flex-shrink: 0; }
+
+  .verdict-text .title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .verdict.safe    .title { color: var(--green); }
+  .verdict.danger  .title { color: var(--red);   }
+  .verdict.warning .title { color: var(--amber); }
+
+  .verdict-text .desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+
+  /* Score bar */
+  .score-bar-wrap {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .score-label { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+  .score-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.6s ease;
+  }
+
+  .score-fill.safe    { background: var(--green); }
+  .score-fill.warning { background: var(--amber); }
+  .score-fill.danger  { background: var(--red); }
+
+  .score-num { font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .score-num.safe    { color: var(--green); }
+  .score-num.warning { color: var(--amber); }
+  .score-num.danger  { color: var(--red); }
+
+  /* Stat cards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 540px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 360px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+
+  .card-value {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: var(--text);
+  }
+
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Checks list */
+  .checks {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .checks-title {
+    padding: 12px 18px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 18px;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+
+  .check-row:last-child { border-bottom: none; }
+
+  .check-icon { width: 22px; flex-shrink: 0; text-align: center; font-size: 15px; }
+  .check-name { flex: 1; color: var(--text); font-size: 13px; min-width: 0; }
+
+  .check-result {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .check-result.pass { background: var(--green-dim); color: var(--green); }
+  .check-result.fail { background: var(--red-dim);   color: var(--red);   }
+  .check-result.warn { background: var(--amber-dim); color: var(--amber); }
+  .check-result.info { background: var(--teal-dim);  color: var(--teal);  }
+
+  /* Actions */
+  .result-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .action-btn:hover {
+    border-color: var(--teal);
+    background: var(--teal-dim);
+  }
+
+  /* Error state */
+  .error-box {
+    background: var(--red-dim);
+    border: 1.5px solid rgba(255,69,96,0.2);
+    border-radius: 12px;
+    padding: 16px 18px;
+    color: var(--red);
+    font-size: 13px;
+    margin-top: 20px;
+    display: none;
+    max-width: 680px;
+    width: 100%;
+  }
+
+  .error-box.visible { display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 64px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  footer a { color: var(--teal); text-decoration: none; }
+
+  /* ── STATS BAR (top of page, optional) ── */
+  .stats-row {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+  }
+
+  .stat-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#070E20" stroke-width="2.5"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+  </div>
+  <span class="logo-text">Link<span>Affairs</span></span>
+  <span class="header-badge">🇳🇬</span>
+</header>
+
+<div class="stats-row">
+  <div class="stat-pill"><div class="dot"></div> Live scanning</div>
+  <div class="stat-pill">🛡️ Google Safe Browsing</div>
+  <div class="stat-pill">📅 WHOIS domain check</div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">Free link scanner</div>
+  <h1>Is this link safe<br>to open?</h1>
+  <p class="sub">Paste any link. We check if it's working, when the domain was registered, and if it's been flagged as a scam.</p>
+
+  <div class="input-wrap">
+    <input
+      class="url-input"
+      id="urlInput"
+      type="url"
+      inputmode="url"
+      placeholder="https://suspicious-link.com"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+    />
+    <button class="check-btn" id="checkBtn" onclick="runCheck()">Check →</button>
+  </div>
+
+  <div class="samples">
+    <span class="samples-label">Try an example:</span>
+    <span class="sample-chip" onclick="loadSample('google.com')">google.com</span>
+    <span class="sample-chip" onclick="loadSample('free-airtime-ng-win.xyz')">free-airtime-ng-win.xyz</span>
+    <span class="sample-chip" onclick="loadSample('new-bank-portal.net')">new-bank-portal.net</span>
+  </div>
+</div>
+
+<!-- Scanning state -->
+<div class="scanning" id="scanning">
+  <div class="scan-line"><div class="spinner" id="sp1"></div><span>Checking if the link is reachable…</span></div>
+  <div class="scan-line"><div class="spinner" id="sp2"></div><span>Looking up domain registration date…</span></div>
+  <div class="scan-line"><div class="spinner" id="sp3"></div><span>Scanning against Google Safe Browsing…</span></div>
+  <div class="scan-line"><div class="spinner" id="sp4"></div><span>Running heuristic checks…</span></div>
+</div>
+
+<!-- Error state -->
+<div class="error-box" id="errorBox">
+  ⚠️ <span id="errorMsg">Something went wrong. Check your internet connection and try again.</span>
+</div>
+
+<!-- Results -->
+<div class="results" id="results">
+
+  <div class="result-header">
+    <span class="scanned-url" id="scannedUrl"></span>
+    <span class="scan-time" id="scanTime"></span>
+  </div>
+
+  <!-- Verdict -->
+  <div class="verdict" id="verdict">
+    <div class="verdict-icon" id="verdictIcon"></div>
+    <div class="verdict-text">
+      <div class="title" id="verdictTitle"></div>
+      <div class="desc" id="verdictDesc"></div>
+    </div>
+  </div>
+
+  <!-- Trust score bar -->
+  <div class="score-bar-wrap">
+    <span class="score-label">Trust score</span>
+    <div class="score-track">
+      <div class="score-fill" id="scoreFill" style="width:0%"></div>
+    </div>
+    <span class="score-num" id="scoreNum"></span>
+  </div>
+
+  <!-- 3 stat cards -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Link Status</div>
+      <div class="card-value" id="cardStatus">—</div>
+      <div class="card-sub" id="cardStatusSub"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Domain Age</div>
+      <div class="card-value" id="cardAge">—</div>
+      <div class="card-sub" id="cardAgeSub"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Trust Score</div>
+      <div class="card-value" id="cardScore">—</div>
+      <div class="card-sub" id="cardScoreSub"></div>
+    </div>
+  </div>
+
+  <!-- Individual checks -->
+  <div class="checks">
+    <div class="checks-title">Detailed checks</div>
+    <div id="checksList"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="result-actions">
+    <button class="action-btn" onclick="copyResult()">📋 Copy result</button>
+    <button class="action-btn" onclick="shareResult()">🔗 Share</button>
+    <button class="action-btn" onclick="resetCheck()">🔄 Check another</button>
+  </div>
+
+</div>
+
+<footer>
+  LinkAffairs by <a  target="_blank">Victoro</a> · 
+Results are provided for informational and guidance purposes only · Independent judgement and due diligence are advised.<br>
+  Powered by  Victoro Security Intelligence
+</footer>
+
+<script>
+  let lastResult = null;
+  let lastUrl = '';
+
+  function loadSample(url) {
+    document.getElementById('urlInput').value = url;
+    document.getElementById('urlInput').focus();
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function runCheck() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) {
+      document.getElementById('urlInput').focus();
+      return;
+    }
+
+    lastUrl = url;
+
+    // Reset UI
+    document.getElementById('results').classList.remove('visible');
+    document.getElementById('errorBox').classList.remove('visible');
+    const scanning = document.getElementById('scanning');
+    const btn = document.getElementById('checkBtn');
+
+    // Disable button, show spinners
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+
+    // Reset scan lines
+    for (let i = 1; i <= 4; i++) {
+      const sp = document.getElementById('sp' + i);
+      sp.className = 'spinner';
+      sp.textContent = '';
+      const sl = sp.closest('.scan-line');
+      sl.style.opacity = '0';
+      sl.style.transform = 'translateY(8px)';
+      sl.style.animation = 'none';
+      void sl.offsetWidth;
+      sl.style.animation = '';
+      sl.style.animationDelay = ((i - 1) * 0.25) + 's';
+    }
+
+    scanning.classList.add('visible');
+
+    // Animate spinners completing while fetch runs
+    const fetchPromise = fetch(`/api/check?url=${encodeURIComponent(url)}`);
+
+    for (let i = 1; i <= 4; i++) {
+      await sleep(900);
+      const sp = document.getElementById('sp' + i);
+      sp.className = '';
+      sp.textContent = '✓';
+      sp.style.cssText = 'color:var(--teal);font-weight:700;font-size:16px;';
+    }
+
+    let data;
+    try {
+      const res = await fetchPromise;
+      if (!res.ok) throw new Error('Server error ' + res.status);
+      data = await res.json();
+    } catch (err) {
+      scanning.classList.remove('visible');
+      btn.disabled = false;
+      btn.textContent = 'Check →';
+      document.getElementById('errorBox').classList.add('visible');
+      document.getElementById('errorMsg').textContent = 'Could not complete scan. Please check your connection and try again.';
+      return;
+    }
+
+    await sleep(300);
+    scanning.classList.remove('visible');
+    btn.disabled = false;
+    btn.textContent = 'Check →';
+
+    lastResult = data;
+    renderResults(data, url);
+  }
+
+  function renderResults(data, url) {
+    const displayUrl = url.startsWith('http') ? url : 'https://' + url;
+    document.getElementById('scannedUrl').textContent = displayUrl;
+    document.getElementById('scanTime').textContent = new Date().toLocaleTimeString();
+
+    // Verdict
+    const v = document.getElementById('verdict');
+    const icons = { safe: '✅', warning: '⚠️', danger: '🚨' };
+    v.className = 'verdict ' + data.verdict;
+    document.getElementById('verdictIcon').textContent = icons[data.verdict] || '🔍';
+    document.getElementById('verdictTitle').textContent = data.verdictTitle;
+    document.getElementById('verdictDesc').textContent = data.verdictDesc;
+
+    // Score bar
+    const fill = document.getElementById('scoreFill');
+    const num = document.getElementById('scoreNum');
+    fill.className = 'score-fill ' + data.verdict;
+    num.className = 'score-num ' + data.verdict;
+    setTimeout(() => { fill.style.width = data.score + '%'; }, 100);
+    num.textContent = data.score + ' / 100';
+
+    // Stat cards
+    document.getElementById('cardStatus').textContent = data.reachable ? 'Online' : 'Offline';
+    document.getElementById('cardStatusSub').textContent = data.responseTime
+      ? `Responded in ${data.responseTime}ms` : 'Did not respond';
+
+    if (data.domainAge != null) {
+      const days = data.domainAge;
+      document.getElementById('cardAge').textContent =
+        days > 730 ? `${Math.floor(days/365)} yrs` :
+        days > 30  ? `${Math.floor(days/30)} mos` :
+        `${days} days`;
+      document.getElementById('cardAgeSub').textContent = data.registeredDate
+        ? `Registered ${data.registeredDate}` : '';
+    } else {
+      document.getElementById('cardAge').textContent = 'Unknown';
+      document.getElementById('cardAgeSub').textContent = 'WHOIS lookup unavailable';
+    }
+
+    document.getElementById('cardScore').textContent = `${data.score} / 100`;
+    document.getElementById('cardScoreSub').textContent =
+      data.score >= 70 ? 'High trust' :
+      data.score >= 40 ? 'Low trust' : 'Very low trust';
+
+    // Checks list
+    const list = document.getElementById('checksList');
+    list.innerHTML = (data.checks || []).map(c => `
+      <div class="check-row">
+        <div class="check-icon">${c.icon || '🔍'}</div>
+        <div class="check-name">${c.name}</div>
+        <div class="check-result ${c.result}">${c.label}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('results').classList.add('visible');
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetCheck() {
+    document.getElementById('results').classList.remove('visible');
+    document.getElementById('urlInput').value = '';
+    document.getElementById('urlInput').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function copyResult() {
+    if (!lastResult) return;
+    const text = [
+      `LinkAffairs Report`,
+      `URL: ${lastUrl}`,
+      `Verdict: ${lastResult.verdictTitle}`,
+      `Trust Score: ${lastResult.score}/100`,
+      `Domain Age: ${lastResult.domainAge ? lastResult.domainAge + ' days' : 'Unknown'}`,
+      `Reachable: ${lastResult.reachable ? 'Yes' : 'No'}`,
+      `\nChecked by LinkAffairs — dtechplatform.com.ng`,
+    ].join('\n');
+    navigator.clipboard?.writeText(text).then(() => {
+      alert('Result copied to clipboard!');
+    });
+  }
+
+  function shareResult() {
+    if (!lastResult) return;
+    const text = `I checked "${lastUrl}" on LinkAffairs:\n${lastResult.verdictTitle} (Score: ${lastResult.score}/100)\n\nCheck links before you click 👇`;
+    if (navigator.share) {
+      navigator.share({ title: 'LinkAffairs Result', text, url: window.location.href });
+    } else {
+      navigator.clipboard?.writeText(text).then(() => alert('Copied to clipboard for sharing!'));
+    }
+  }
+
+  document.getElementById('urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runCheck();
+  });
+</script>
+</body>
+</html>
+
