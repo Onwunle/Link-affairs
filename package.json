@@ -1,0 +1,19 @@
+{
+  "name": "linkaffairs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LinkAffairs - Website and URL security scanner",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "helmet": "^8.0.0",
+    "express-rate-limit": "^7.5.0",
+    "tldts": "^6.1.0"
+  }
+}
