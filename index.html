@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+content://com.android.externalstorage.documents/tree/primary%3ALink%20affairs%201::primary:Link affairs 1/public/index.html<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Check if any link is safe before you open it. Free link scanner for Nigerians.">
-<title>LinkAffairs — Is this link safe?</title>
+<title>LinkCheck — Is this link safe?</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -684,7 +684,7 @@
 </div>
 
 <footer>
-  LinkAffairs by <a  target="_blank">Victoro</a> · 
+  LinkCheck by <a  target="_blank">Victoro</a> · 
 Results are provided for informational and guidance purposes only · Independent judgement and due diligence are advised.<br>
   Powered by  Victoro Security Intelligence
 </footer>
@@ -837,13 +837,13 @@ Results are provided for informational and guidance purposes only · Independent
   function copyResult() {
     if (!lastResult) return;
     const text = [
-      `LinkAffairs Report`,
+      `LinkCheck Report`,
       `URL: ${lastUrl}`,
       `Verdict: ${lastResult.verdictTitle}`,
       `Trust Score: ${lastResult.score}/100`,
       `Domain Age: ${lastResult.domainAge ? lastResult.domainAge + ' days' : 'Unknown'}`,
       `Reachable: ${lastResult.reachable ? 'Yes' : 'No'}`,
-      `\nChecked by LinkAffairs — dtechplatform.com.ng`,
+      `\nChecked by LinkCheck — dtechplatform.com.ng`,
     ].join('\n');
     navigator.clipboard?.writeText(text).then(() => {
       alert('Result copied to clipboard!');
@@ -852,9 +852,9 @@ Results are provided for informational and guidance purposes only · Independent
 
   function shareResult() {
     if (!lastResult) return;
-    const text = `I checked "${lastUrl}" on LinkAffairs:\n${lastResult.verdictTitle} (Score: ${lastResult.score}/100)\n\nCheck links before you click 👇`;
+    const text = `I checked "${lastUrl}" on LinkCheck:\n${lastResult.verdictTitle} (Score: ${lastResult.score}/100)\n\nCheck links before you click 👇`;
     if (navigator.share) {
-      navigator.share({ title: 'LinkAffairs Result', text, url: window.location.href });
+      navigator.share({ title: 'LinkCheck Result', text, url: window.location.href });
     } else {
       navigator.clipboard?.writeText(text).then(() => alert('Copied to clipboard for sharing!'));
     }
