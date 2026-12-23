@@ -261,9 +261,10 @@ async function checkDomainAge(domain) {
   try {
     const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(registrable)}`, {
       signal: AbortSignal.timeout(6000),
-      headers: { Accept: 'application/rdap+json' },
+      headers: { ...FETCH_HEADERS, Accept: 'application/rdap+json' },
     });
-    if (!res.ok) return unavailable('WHOIS lookup unavailable');
+    if (res.status === 404) return unavailable('No registration record found');
+    if (!res.ok) return unavailable('WHOIS lookup failed (error ' + res.status + ')');
 
     const rdap = await res.json();
     const regEvent = (rdap.events || []).find(e => e.eventAction === 'registration');
