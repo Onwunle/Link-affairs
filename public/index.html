@@ -756,7 +756,7 @@ Results are provided for informational and guidance purposes only · Independent
       btn.disabled = false;
       btn.textContent = 'Check →';
       document.getElementById('errorBox').classList.add('visible');
-      document.getElementById('errorMsg').textContent = 'Could not complete scan. Please check your connection and try again.';
+      document.getElementById('errorMsg').textContent = 'Could not complete scan (' + err.message + ').';
       return;
     }
 
@@ -785,85 +785,4 @@ Results are provided for informational and guidance purposes only · Independent
     // Score bar
     const fill = document.getElementById('scoreFill');
     const num = document.getElementById('scoreNum');
-    fill.className = 'score-fill ' + data.verdict;
-    num.className = 'score-num ' + data.verdict;
-    setTimeout(() => { fill.style.width = data.score + '%'; }, 100);
-    num.textContent = data.score + ' / 100';
-
-    // Stat cards
-    document.getElementById('cardStatus').textContent = data.reachable ? 'Online' : 'Offline';
-    document.getElementById('cardStatusSub').textContent = data.responseTime
-      ? `Responded in ${data.responseTime}ms` : 'Did not respond';
-
-    if (data.domainAge != null) {
-      const days = data.domainAge;
-      document.getElementById('cardAge').textContent =
-        days > 730 ? `${Math.floor(days/365)} yrs` :
-        days > 30  ? `${Math.floor(days/30)} mos` :
-        `${days} days`;
-      document.getElementById('cardAgeSub').textContent = data.registeredDate
-        ? `Registered ${data.registeredDate}` : '';
-    } else {
-      document.getElementById('cardAge').textContent = 'Unknown';
-      document.getElementById('cardAgeSub').textContent = 'WHOIS lookup unavailable';
-    }
-
-    document.getElementById('cardScore').textContent = `${data.score} / 100`;
-    document.getElementById('cardScoreSub').textContent =
-      data.score >= 70 ? 'High trust' :
-      data.score >= 40 ? 'Low trust' : 'Very low trust';
-
-    // Checks list
-    const list = document.getElementById('checksList');
-    list.innerHTML = (data.checks || []).map(c => `
-      <div class="check-row">
-        <div class="check-icon">${c.icon || '🔍'}</div>
-        <div class="check-name">${c.name}</div>
-        <div class="check-result ${c.result}">${c.label}</div>
-      </div>
-    `).join('');
-
-    document.getElementById('results').classList.add('visible');
-    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function resetCheck() {
-    document.getElementById('results').classList.remove('visible');
-    document.getElementById('urlInput').value = '';
-    document.getElementById('urlInput').focus();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function copyResult() {
-    if (!lastResult) return;
-    const text = [
-      `LinkCheck Report`,
-      `URL: ${lastUrl}`,
-      `Verdict: ${lastResult.verdictTitle}`,
-      `Trust Score: ${lastResult.score}/100`,
-      `Domain Age: ${lastResult.domainAge ? lastResult.domainAge + ' days' : 'Unknown'}`,
-      `Reachable: ${lastResult.reachable ? 'Yes' : 'No'}`,
-      `\nChecked by LinkCheck — dtechplatform.com.ng`,
-    ].join('\n');
-    navigator.clipboard?.writeText(text).then(() => {
-      alert('Result copied to clipboard!');
-    });
-  }
-
-  function shareResult() {
-    if (!lastResult) return;
-    const text = `I checked "${lastUrl}" on LinkCheck:\n${lastResult.verdictTitle} (Score: ${lastResult.score}/100)\n\nCheck links before you click 👇`;
-    if (navigator.share) {
-      navigator.share({ title: 'LinkCheck Result', text, url: window.location.href });
-    } else {
-      navigator.clipboard?.writeText(text).then(() => alert('Copied to clipboard for sharing!'));
-    }
-  }
-
-  document.getElementById('urlInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') runCheck();
-  });
-</script>
-</body>
-</html>
-
+    fill.className = 'score-fill 
