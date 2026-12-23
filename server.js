@@ -258,6 +258,12 @@ async function checkDomainAge(domain) {
   const registrable = net.isIP(domain) ? null : getDomain(domain);
   if (!registrable) return unavailable('Domain age not available for this address');
 
+  // Free hosting (vercel.app, netlify.app...): the age found would be the host's, not this site's
+  const ownName = getDomain(domain, { allowPrivateDomains: true });
+  if (ownName && ownName !== registrable) {
+    return unavailable(`Hosted on ${registrable}, so this site's own age is unknown`);
+  }
+
   try {
     const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(registrable)}`, {
       signal: AbortSignal.timeout(6000),
