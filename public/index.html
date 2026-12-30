@@ -721,6 +721,7 @@ Results are provided for informational and guidance purposes only · Independent
     // Disable button, show spinners
     btn.disabled = true;
     btn.textContent = 'Checking…';
+    scanning.classList.add('visible')
 
     // Reset scan lines
     for (let i = 1; i <= 4; i++) {
@@ -782,7 +783,7 @@ scanning.scrollIntoView({ behavior: 'smooth', block: 'center' });;
     // Verdict
     const v = document.getElementById('verdict');
     const icons = { safe: '✅', warning: '⚠️', danger: '🚨' };
-    v.className = 'verdict ' + data.verdict;
+    v.className = 'verdict '+ data.verdict;
     document.getElementById('verdictIcon').textContent = icons[data.verdict] || '🔍';
     document.getElementById('verdictTitle').textContent = data.verdictTitle;
     document.getElementById('verdictDesc').textContent = data.verdictDesc;
