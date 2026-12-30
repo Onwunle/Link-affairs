@@ -696,8 +696,9 @@ Results are provided for informational and guidance purposes only · Independent
   let lastUrl = '';
 
   function loadSample(url) {
-    document.getElementById('urlInput').value = url;
-    document.getElementById('urlInput').focus();
+  if (document.getElementById('checkBtn').disabled) return;
+  document.getElementById('urlInput').value = url;
+  runCheck();
   }
 
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -735,7 +736,8 @@ Results are provided for informational and guidance purposes only · Independent
       sl.style.animationDelay = ((i - 1) * 0.25) + 's';
     }
 
-    scanning.classList.add('visible');
+    document.getElementById('urlInput').blur();
+scanning.scrollIntoView({ behavior: 'smooth', block: 'center' });;
 
     // Animate spinners completing while fetch runs
     const fetchPromise = fetch(`/api/check?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(20000) });
